@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>The Mother Tongue — Proto-Indo-European Roots</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&family=Noto+Sans+Devanagari:wght@300;400&family=Noto+Nastaliq+Urdu&display=swap');
+
+  :root {
+    --earth: #8B6914;
+    --gold: #D4AF37;
+    --amber: #B8860B;
+    --stone: #6B5B45;
+    --cream: #F5ECD7;
+    --deep: #1A1208;
+    --bg: #0D0A05;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'IM Fell English', Georgia, serif;
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, .cinzel { font-family: 'Cinzel', serif; }
+
+  .devanagari { font-family: 'Noto Sans Devanagari', sans-serif; }
+
+  /* Canvas */
+  #web-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+  }
+
+  /* Layout */
+  .content { position: relative; z-index: 10; }
+
+  /* Root pills */
+  .root-pill {
+    background: rgba(180, 130, 20, 0.15);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+  .root-pill:hover, .root-pill.active {
+    background: rgba(212, 175, 55, 0.25);
+    border-color: rgba(212, 175, 55, 0.8);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+    transform: translateY(-2px);
+  }
+
+  .root-text {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  /* Descendant cards */
+  .desc-card {
+    background: rgba(139, 105, 20, 0.1);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.4s ease;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  .desc-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .desc-card:hover {
+    border-color: rgba(212, 175, 55, 0.5);
+    background: rgba(139, 105, 20, 0.2);
+  }
+
+  .lang-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.65rem;
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .word-native {
+    font-size: 1.6rem;
+    font-weight: 300;
+    line-height: 1.2;
+    margin: 4px 0;
+  }
+
+  .word-roman {
+    font-style: italic;
+    color: rgba(245, 236, 215, 0.7);
+    font-size: 0.85rem;
+  }
+
+  /* Branch colours */
+  .branch-indo-iranian { border-left: 3px solid #E8A94A; }
+  .branch-hellenic     { border-left: 3px solid #7ECDE8; }
+  .branch-italic       { border-left: 3px solid #B07FD4; }
+  .branch-germanic     { border-left: 3px solid #82C57A; }
+  .branch-slavic       { border-left: 3px solid #E87A7A; }
+  .branch-celtic       { border-left: 3px solid #7ADECA; }
+  .branch-armenian     { border-left: 3px solid #E8D07A; }
+  .branch-albanian     { border-left: 3px solid #D47AA8; }
+
+  /* Timeline */
+  #timeline-track {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: linear-gradient(to right, #D4AF37 var(--pct, 0%), rgba(212,175,55,0.2) var(--pct, 0%));
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  #timeline-track::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--cream);
+    box-shadow: 0 0 10px rgba(212,175,55,0.6);
+    cursor: pointer;
+  }
+
+  /* Migration map legend */
+  .migration-event {
+    padding: 10px 14px;
+    border-left: 3px solid var(--earth);
+    margin-bottom: 8px;
+    border-radius: 0 8px 8px 0;
+    background: rgba(139, 105, 20, 0.08);
+    transition: all 0.3s ease;
+  }
+  .migration-event.highlighted {
+    border-left-color: var(--gold);
+    background: rgba(212, 175, 55, 0.12);
+  }
+
+  /* PIE steppe hero */
+  .steppe-glow {
+    background: radial-gradient(ellipse at center, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+  }
+
+  /* Shimmer animation for active root */
+  @keyframes shimmer {
+    0% { box-shadow: 0 0 10px rgba(212,175,55,0.2); }
+    50% { box-shadow: 0 0 30px rgba(212,175,55,0.5), 0 0 60px rgba(212,175,55,0.2); }
+    100% { box-shadow: 0 0 10px rgba(212,175,55,0.2); }
+  }
+  .active { animation: shimmer 2s infinite; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeIn 0.5s ease forwards; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+  ::-webkit-scrollbar-thumb { background: rgba(212,175,55,0.3); border-radius: 3px; }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, .desc-card, .root-pill { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="web-canvas"></canvas>
+
+<div class="content max-w-4xl mx-auto px-4 pb-20">
+
+  <!-- HERO -->
+  <div class="steppe-glow text-center pt-12 pb-8">
+    <p class="cinzel text-xs tracking-widest text-amber-500 mb-2 uppercase opacity-70">c. 4500 BCE · Pontic Steppe</p>
+    <h1 class="cinzel text-3xl md:text-5xl font-bold mb-3" style="color: var(--gold);">
+      The Mother Tongue
+    </h1>
+    <p class="cinzel text-lg md:text-xl opacity-60 mb-4" style="color: var(--cream);">
+      Proto-Indo-European — The Ancestor of Half the World's Words
+    </p>
+    <p class="max-w-xl mx-auto text-sm md:text-base opacity-70 leading-relaxed">
+      Before Sanskrit, Greek, Latin, Persian, German, or English — there was one language.
+      Spoken by herders on the Eurasian steppe, its echoes live in every word you know.
+    </p>
+    <div class="mt-6 flex flex-wrap justify-center gap-2 text-xs opacity-50 cinzel tracking-wide">
+      <span>Sanskrit · पाद</span><span>·</span>
+      <span>Greek · πούς</span><span>·</span>
+      <span>Latin · pēs</span><span>·</span>
+      <span>German · Fuß</span><span>·</span>
+      <span>English · foot</span><span>·</span>
+      <span>Persian · پا</span>
+    </div>
+  </div>
+
+  <!-- WHAT IS PIE -->
+  <div class="rounded-xl p-5 mb-8 border border-amber-900/30 bg-amber-950/20">
+    <h2 class="cinzel text-base font-semibold mb-2" style="color:var(--gold);">What is Proto-Indo-European?</h2>
+    <p class="text-sm leading-relaxed opacity-80">
+      Around 4500–3500 BCE, nomadic peoples of the Pontic-Caspian steppe (modern Ukraine / Kazakhstan) spoke a common tongue — never written, reconstructed by linguists from its 450+ daughter languages. 
+      Today, over <strong class="text-amber-300">3.2 billion people</strong> speak descendants of this language — Hindi, Spanish, Russian, Persian, German, English, Bengali, and more.
+      Asterisked forms like <em style="color:var(--gold)">*pṓds</em> are scholarly reconstructions.
+    </p>
+  </div>
+
+  <!-- ROOT EXPLORER -->
+  <h2 class="cinzel text-xl font-semibold mb-1" style="color:var(--gold);">Root Word Explorer</h2>
+  <p class="text-sm opacity-60 mb-4">Tap any reconstructed root — watch it bloom across languages</p>
+
+  <!-- Category filter -->
+  <div id="category-tabs" class="flex flex-wrap gap-2 mb-4">
+    <button class="cat-btn active cinzel text-xs px-3 py-1 rounded-full border border-amber-500/50 bg-amber-500/15 text-amber-300" data-cat="all">All</button>
+    <button class="cat-btn cinzel text-xs px-3 py-1 rounded-full border border-amber-900/50 text-amber-700 hover:border-amber-500/50 hover:text-amber-300 transition-all" data-cat="body">Body</button>
+    <button class="cat-btn cinzel text-xs px-3 py-1 rounded-full border border-amber-900/50 text-amber-700 hover:border-amber-500/50 hover:text-amber-300 transition-all" data-cat="nature">Nature</button>
+    <button class="cat-btn cinzel text-xs px-3 py-1 rounded-full border border-amber-900/50 text-amber-700 hover:border-amber-500/50 hover:text-amber-300 transition-all" data-cat="family">Family</button>
+    <button class="cat-btn cinzel text-xs px-3 py-1 rounded-full border border-amber-900/50 text-amber-700 hover:border-amber-500/50 hover:text-amber-300 transition-all" data-cat="cosmos">Cosmos</button>
+    <button class="cat-btn cinzel text-xs px-3 py-1 rounded-full border border-amber-900/50 text-amber-700 hover:border-amber-500/50 hover:text-amber-300 transition-all" data-cat="action">Action</button>
+  </div>
+
+  <div id="root-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6"></div>
+
+  <!-- Descendant panel -->
+  <div id="desc-panel" class="hidden">
+    <div class="rounded-xl border p-5 mb-4" style="border-color: rgba(212,175,55,0.4); background: rgba(26,18,8,0.8);">
+      <div class="flex items-start justify-between flex-wrap gap-2 mb-3">
+        <div>
+          <span class="cinzel text-2xl md:text-3xl font-bold" style="color:var(--gold);" id="active-root-text"></span>
+          <span class="ml-3 text-sm opacity-60 italic" id="active-meaning"></span>
+        </div>
+        <span class="cinzel text-xs px-3 py-1 rounded-full opacity-60" style="background:rgba(212,175,55,0.1); border:1px solid rgba(212,175,55,0.2);" id="active-category"></span>
+      </div>
+      <p class="text-sm opacity-70 leading-relaxed mb-4" id="active-note"></p>
+      <div id="descendants-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- BRANCH LEGEND -->
+  <div class="mt-2 mb-8">
+    <h3 class="cinzel text-sm font-semibold opacity-50 mb-2 uppercase tracking-widest">Language Branches</h3>
+    <div class="flex flex-wrap gap-2 text-xs" id="branch-legend"></div>
+  </div>
+
+  <!-- MIGRATION TIMELINE -->
+  <div class="rounded-xl border border-amber-900/30 bg-amber-950/10 p-5 mb-8">
+    <h2 class="cinzel text-xl font-semibold mb-1" style="color:var(--gold);">The Great Dispersal</h2>
+    <p class="text-sm opacity-60 mb-4">Slide through 6,000 years of migration</p>
+
+    <div class="mb-4">
+      <div class="flex justify-between text-xs opacity-50 cinzel mb-1">
+        <span>4500 BCE</span>
+        <span id="timeline-year" class="text-amber-400 font-semibold">4500 BCE</span>
+        <span>500 CE</span>
+      </div>
+      <input type="range" id="timeline-track" min="0" max="100" value="0" class="w-full">
+    </div>
+
+    <div id="timeline-events" class="space-y-1"></div>
+  </div>
+
+  <!-- DATA TABLE — Cognate Families -->
+  <div class="rounded-xl border border-amber-900/30 bg-amber-950/10 p-5 mb-8">
+    <h2 class="cinzel text-xl font-semibold mb-1" style="color:var(--gold);">Cognate Families</h2>
+    <p class="text-sm opacity-60 mb-4">Same root — five thousand years apart</p>
+    <div id="cognate-table" class="overflow-x-auto">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- AUDIO LABEL -->
+  <div class="text-center text-xs opacity-40 cinzel tracking-widest mb-12">
+    ♪ Each branch plays a unique harmonic tone when selected
+  </div>
+
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const BRANCH_COLORS = {
+  'Indo-Iranian': '#E8A94A',
+  'Hellenic':     '#7ECDE8',
+  'Italic':       '#B07FD4',
+  'Germanic':     '#82C57A',
+  'Slavic':       '#E87A7A',
+  'Celtic':       '#7ADECA',
+  'Armenian':     '#E8D07A',
+  'Baltic':       '#D4A07A',
+  'Albanian':     '#D47AA8',
+  'Anatolian':    '#A0A0A0',
+};
+
+const BRANCHES = {
+  'Indo-Iranian': { class: 'branch-indo-iranian', note: 220 },
+  'Hellenic':     { class: 'branch-hellenic',     note: 261.63 },
+  'Italic':       { class: 'branch-italic',       note: 293.66 },
+  'Germanic':     { class: 'branch-germanic',     note: 329.63 },
+  'Slavic':       { class: 'branch-slavic',       note: 349.23 },
+  'Celtic':       { class: 'branch-celtic',       note: 392 },
+  'Baltic':       { class: 'branch-baltic',       note: 440 },
+  'Armenian':     { class: 'branch-armenian',     note: 466.16 },
+};
+
+const ROOTS = [
+  {
+    root: '*pṓds',
+    meaning: 'foot',
+    category: 'body',
+    note: 'One of the most widespread PIE roots. The -d- in Latin ped- vs the English shift of *p→f shows the Germanic Sound Shift (Grimm\'s Law).',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'पाद', roman: 'pāda',   modern: 'Hindi: पैर (pair)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'πούς', roman: 'poús',  modern: 'podium, antipode' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'pēs',  roman: 'pes',   modern: 'Spanish pie, French pied' },
+      { lang: 'English',   branch: 'Germanic',     native: 'foot', roman: 'foot',  modern: 'foot, Fuß (German)' },
+      { lang: 'Persian',   branch: 'Indo-Iranian', native: 'پا',   roman: 'pā',    modern: 'Afghan Dari: پا' },
+      { lang: 'Russian',   branch: 'Slavic',       native: 'под',  roman: 'pod',   modern: 'podium, поднос' },
+    ]
+  },
+  {
+    root: '*h₂ster-',
+    meaning: 'star',
+    category: 'cosmos',
+    note: 'The cosmic root. The laryngeal *h₂ left traces in Greek as an "a" vowel. Same root gave us "astronomy" (Greek) and Sanskrit asta (direction: where the sun sets).',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'तारा',    roman: 'tārā',    modern: 'Hindi: तारा (tārā)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'ἀστήρ',   roman: 'astḗr',  modern: 'astronomy, asterisk' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'stella',  roman: 'stella',  modern: 'Spanish estrella' },
+      { lang: 'English',   branch: 'Germanic',     native: 'star',    roman: 'star',    modern: 'star, Stern (German)' },
+      { lang: 'Old Irish', branch: 'Celtic',       native: 'ser',     roman: 'ser',     modern: 'Welsh: seren' },
+      { lang: 'Armenian',  branch: 'Armenian',     native: 'աստղ',    roman: 'astł',   modern: 'Armenian: astł' },
+    ]
+  },
+  {
+    root: '*ph₂tḗr',
+    meaning: 'father',
+    category: 'family',
+    note: 'The family root that binds Indo-European patrilineal society. "Pater" in Latin, "Vater" in German (p→f via Grimm\'s Law), "Pidar" in Farsi. The reconstructed laryngeal *h₂ became "a" in most daughters.',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'पितृ',   roman: 'pitṛ',   modern: 'Hindi: पिता (pitā)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'πατήρ',  roman: 'patḗr',  modern: 'patriarch, patronymic' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'pater',  roman: 'pater',  modern: 'Spanish padre, padre' },
+      { lang: 'English',   branch: 'Germanic',     native: 'father', roman: 'father', modern: 'Vater (German)' },
+      { lang: 'Persian',   branch: 'Indo-Iranian', native: 'پدر',    roman: 'pedar',  modern: 'Farsi: pedar' },
+      { lang: 'Old Irish', branch: 'Celtic',       native: 'athair', roman: 'athair', modern: 'Welsh: tad' },
+    ]
+  },
+  {
+    root: '*māter',
+    meaning: 'mother',
+    category: 'family',
+    note: 'Remarkably stable across the entire family — mā-, ma-, mā appears in virtually every branch. The nasal+vowel root may echo one of the first sounds infants make.',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'मातृ',   roman: 'mātṛ',  modern: 'Hindi: माँ (māṃ)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'μήτηρ',  roman: 'mḗtēr', modern: 'metropolis, maternal' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'māter',  roman: 'māter', modern: 'Spanish madre, madre' },
+      { lang: 'English',   branch: 'Germanic',     native: 'mother', roman: 'mother',modern: 'Mutter (German)' },
+      { lang: 'Persian',   branch: 'Indo-Iranian', native: 'مادر',   roman: 'mādar', modern: 'Farsi: mādar' },
+      { lang: 'Russian',   branch: 'Slavic',       native: 'мать',   roman: 'matʹ',  modern: 'matriarch' },
+    ]
+  },
+  {
+    root: '*ǵʰes-r-',
+    meaning: 'hand',
+    category: 'body',
+    note: 'The hand root. English "hand" likely connects via Germanic *handuz. In Avestan (the sacred language of Zoroastrianism) it appears as zasta-. A root that shaped everything from carpentry to prayer.',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'हस्त',  roman: 'hasta',  modern: 'Hindi: हाथ (hāth)' },
+      { lang: 'Avestan',   branch: 'Indo-Iranian', native: 'zasta', roman: 'zasta',  modern: 'Zoroastrian: hand in prayer' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'χείρ',  roman: 'kheír',  modern: 'chiropractor, chirography' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'heri-', roman: 'heri-',  modern: 'hereditament' },
+      { lang: 'English',   branch: 'Germanic',     native: 'hand',  roman: 'hand',   modern: 'Hand (German)' },
+      { lang: 'Armenian',  branch: 'Armenian',     native: 'ձեռ',   roman: 'jeṙ',    modern: 'Armenian: jeṙk' },
+    ]
+  },
+  {
+    root: '*dʰwer-',
+    meaning: 'door, gate',
+    category: 'nature',
+    note: 'The sacred threshold root. In Vedic poetry, the *dvār (door) separates the sacred from the profane. Farsi dar-vāze (gateway) still carries it. The Slavic dvor (court/yard) preserves the "open space before the door."',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'द्वार', roman: 'dvāra', modern: 'Hindi: दरवाज़ा (darvāzā)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'θύρα',  roman: 'thúra', modern: 'thyroid (door-shaped gland)' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'fores', roman: 'fores', modern: 'Spanish: fuera (outside)' },
+      { lang: 'English',   branch: 'Germanic',     native: 'door',  roman: 'door',  modern: 'Tür (German)' },
+      { lang: 'Persian',   branch: 'Indo-Iranian', native: 'در',    roman: 'dar',   modern: 'دروازه darvāze = gateway' },
+      { lang: 'Russian',   branch: 'Slavic',       native: 'двор',  roman: 'dvor',  modern: 'dvorets = palace/court' },
+    ]
+  },
+  {
+    root: '*wódr̥',
+    meaning: 'water',
+    category: 'nature',
+    note: 'The water root flowed everywhere. English "water", Russian voda, Sanskrit udán. The root *ud- (up, out of water) gave us Sanskrit udaya (sunrise: water emerging). The Slavic form survives in vodka — "little water."',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'उदन्',  roman: 'udán',  modern: 'Hindi: पानी (from Persian)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'ὕδωρ',  roman: 'hýdōr', modern: 'hydrogen, hydroelectric' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'unda',  roman: 'unda',  modern: 'undulate, Spanish onda' },
+      { lang: 'English',   branch: 'Germanic',     native: 'water', roman: 'water', modern: 'Wasser (German)' },
+      { lang: 'Russian',   branch: 'Slavic',       native: 'вода',  roman: 'voda',  modern: 'vodka = "little water"' },
+      { lang: 'Celtic',    branch: 'Celtic',       native: 'uisce', roman: 'uisce', modern: 'Irish: whiskey = "water of life"' },
+    ]
+  },
+  {
+    root: '*sóHwl̥',
+    meaning: 'sun',
+    category: 'cosmos',
+    note: 'The oldest known PIE root for the life-giving star. English "sun" vs Latin "sol" show the same base root. In Vedic Sanskrit, Sūrya was a deity — the eye of Mitra and Varuṇa. Persian Xvar-šēd (brilliant sun) preserves the brilliance suffix.',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'सूर्य', roman: 'sūrya', modern: 'Hindi: सूरज (sūraj)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'ἥλιος', roman: 'hḗlios',modern: 'heliocentric, helium' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'sōl',   roman: 'sōl',   modern: 'solar, Spanish sol' },
+      { lang: 'English',   branch: 'Germanic',     native: 'sun',   roman: 'sun',   modern: 'Sonne (German)' },
+      { lang: 'Persian',   branch: 'Indo-Iranian', native: 'خور',   roman: 'xvar',  modern: 'خورشید xwaršēd' },
+      { lang: 'Lithuanian',branch: 'Baltic',       native: 'saulė', roman: 'saulė', modern: 'most archaic living form' },
+    ]
+  },
+  {
+    root: '*ǵneh₃-',
+    meaning: 'to know',
+    category: 'action',
+    note: 'The knowledge root — ancestor of "know," "gnosis," "cognition," and Sanskrit "jñāna." In Buddhism, jñāna (wisdom/knowledge) is the very faculty that perceives dhamma. All paths to enlightenment pass through this ancient syllable.',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'ज्ञान', roman: 'jñāna', modern: 'Hindi: जानना (jānnā)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'γνῶσις',roman: 'gnōsis',modern: 'gnostic, diagnosis' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'nōscere',roman:'noscere',modern: 'cognition, Spanish conocer' },
+      { lang: 'English',   branch: 'Germanic',     native: 'know',  roman: 'know',  modern: 'kennen/können (German)' },
+      { lang: 'Russian',   branch: 'Slavic',       native: 'знать', roman: 'znatʹ', modern: 'знание znanie = knowledge' },
+      { lang: 'Old Irish', branch: 'Celtic',       native: 'gnáth', roman: 'gnáth', modern: 'familiar, accustomed' },
+    ]
+  },
+  {
+    root: '*bʰer-',
+    meaning: 'to carry, bear',
+    category: 'action',
+    note: 'To carry forth life — and words. Sanskrit bhāra (burden), Greek phero (I bear), Latin ferre (to carry: transfer, prefer, refer), English "bear." The Germanic p→b shift is visible here too.',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'भर',   roman: 'bhara',  modern: 'Hindi: भार (bhār = burden)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'φέρω',  roman: 'phérō',  modern: 'metaphor, Christopher' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'ferre', roman: 'ferre',  modern: 'transfer, prefer, refer' },
+      { lang: 'English',   branch: 'Germanic',     native: 'bear',  roman: 'bear',   modern: 'gebären (German: to give birth)' },
+      { lang: 'Russian',   branch: 'Slavic',       native: 'брать', roman: 'bratʹ',  modern: 'to take' },
+      { lang: 'Persian',   branch: 'Indo-Iranian', native: 'بردن', roman: 'bordan',  modern: 'to carry/take' },
+    ]
+  },
+  {
+    root: '*h₁eyd-',
+    meaning: 'to go, journey',
+    category: 'action',
+    note: 'The root of all journeys. Sanskrit eti (goes), Latin ire (to go), English "itinerary." The Vedic word ayā (road) and Greek oimos (path for song) both trace back here. Every story is a journey; every journey has this root.',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'एति', roman: 'eti',    modern: 'Hindi: जाना (jānā)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'εἶμι', roman: 'eîmi',  modern: 'Ion (one who goes)' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'ire',  roman: 'ire',   modern: 'itinerary, exit, Spanish ir' },
+      { lang: 'English',   branch: 'Germanic',     native: 'year', roman: 'year',  modern: 'Jahr (German: year = going)' },
+      { lang: 'Russian',   branch: 'Slavic',       native: 'идти', roman: 'idtí',  modern: 'to go' },
+      { lang: 'Lithuanian',branch: 'Baltic',       native: 'eiti', roman: 'eiti',  modern: 'to go (most archaic)' },
+    ]
+  },
+  {
+    root: '*kʷen-',
+    meaning: 'woman, wife',
+    category: 'family',
+    note: 'The root for "woman" that gave English "queen" (kuningas root), Greek gynē, Sanskrit jáni. "Misogyny" hides this ancient root — miso+gynē = hate+woman. The modern Persian zan (woman) and Greek gyne are identical in origin.',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'जनि',  roman: 'jáni',  modern: 'Hindi: औरत (from Arabic)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'γυνή',  roman: 'gunḗ',  modern: 'gynecology, misogyny' },
+      { lang: 'English',   branch: 'Germanic',     native: 'queen', roman: 'queen', modern: 'Frau (different root)' },
+      { lang: 'Persian',   branch: 'Indo-Iranian', native: 'زن',    roman: 'zan',   modern: 'Farsi: zan = woman' },
+      { lang: 'Russian',   branch: 'Slavic',       native: 'жена',  roman: 'žena',  modern: 'wife' },
+      { lang: 'Old Irish', branch: 'Celtic',       native: 'ben',   roman: 'ben',   modern: 'Welsh: benyw' },
+    ]
+  },
+  {
+    root: '*gʷen-',
+    meaning: 'to strike, kill',
+    category: 'action',
+    note: 'The warrior root — but also the hunter. Greek theínō, Sanskrit han (to strike), Persian zadan (to hit). The deity Indra (Sanskrit) was the "striker" — lord of storms and battle. English "bane" (cause of death) traces here via Germanic.',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'हन्',  roman: 'han',    modern: 'Hindi: हनन (killing)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'θείνω',roman: 'theínō', modern: 'apotheosis? (different root)' },
+      { lang: 'Persian',   branch: 'Indo-Iranian', native: 'زدن',   roman: 'zadan',  modern: 'to strike/hit' },
+      { lang: 'English',   branch: 'Germanic',     native: 'bane',  roman: 'bane',   modern: 'Old English: bana = killer' },
+      { lang: 'Russian',   branch: 'Slavic',       native: 'гнать', roman: 'gnátʹ', modern: 'to chase/hunt' },
+      { lang: 'Armenian',  branch: 'Armenian',     native: 'գան',   roman: 'gan',    modern: 'to strike' },
+    ]
+  },
+  {
+    root: '*h₂erǵ-',
+    meaning: 'bright, silver, white',
+    category: 'cosmos',
+    note: 'The brightness root gave us "silver" and Argentina (Land of Silver). Sanskrit rajata (silver) and arjuna (bright/white — the hero of the Mahabharata). Greek árgyros → chemistry symbol Ag for silver.',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'अर्जुन', roman: 'arjuna',  modern: 'the bright hero of Mahābhārata' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'ἄργυρος',roman: 'árgyros', modern: 'Ag (silver), Argentina' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'argentum',roman:'argentum',modern: 'argent, Argentina' },
+      { lang: 'Old Irish', branch: 'Celtic',       native: 'airget', roman: 'airget',  modern: 'Welsh: arian = silver/money' },
+      { lang: 'Hittite',   branch: 'Anatolian',    native: 'ḫarki-', roman: 'ḫarki',   modern: 'oldest attested PIE daughter' },
+      { lang: 'Tocharian', branch: 'Anatolian',    native: 'ārkwi',  roman: 'ārkwi',   modern: 'white (extinct: Silk Road)' },
+    ]
+  },
+  {
+    root: '*newn̥',
+    meaning: 'nine',
+    category: 'cosmos',
+    note: 'Numbers are the most conservative vocabulary — they resist borrowing. "Nine" in English, nawa in Sanskrit, novem in Latin, nein (no) in German shares the root. The PIE counting system reached everywhere — nine suns, nine muses, nine worlds in Norse Yggdrasil.',
+    descendants: [
+      { lang: 'Sanskrit',  branch: 'Indo-Iranian', native: 'नव',   roman: 'nava',   modern: 'Hindi: नौ (nau)' },
+      { lang: 'Greek',     branch: 'Hellenic',     native: 'ἐννέα', roman: 'ennéa',  modern: 'ennead (group of nine)' },
+      { lang: 'Latin',     branch: 'Italic',       native: 'novem', roman: 'novem',  modern: 'November (9th Roman month)' },
+      { lang: 'English',   branch: 'Germanic',     native: 'nine',  roman: 'nine',   modern: 'neun (German)' },
+      { lang: 'Persian',   branch: 'Indo-Iranian', native: 'نه',    roman: 'noh',    modern: 'Farsi: noh = nine' },
+      { lang: 'Russian',   branch: 'Slavic',       native: 'девять',roman: 'devyatʹ',modern: 'nine' },
+    ]
+  },
+];
+
+const MIGRATION_EVENTS = [
+  { year: 4500, label: 'PIE homeland on Pontic-Caspian Steppe', pct: 0 },
+  { year: 4000, label: 'Yamnaya Culture emerges (wheeled vehicles, horse-riding)', pct: 10 },
+  { year: 3500, label: 'First expansion westward into Europe (Corded Ware)', pct: 20 },
+  { year: 3000, label: 'Anatolian branch splits (Hittite — oldest written IE language)', pct: 30 },
+  { year: 2500, label: 'Indo-Iranian branch reaches Central Asia (ancestral Sanskrit & Farsi)', pct: 40 },
+  { year: 2000, label: 'Greek enters Aegean Peninsula; Celtic spreads across Western Europe', pct: 50 },
+  { year: 1500, label: 'Vedic Sanskrit in South Asia (Rig Veda composed)', pct: 58 },
+  { year: 1000, label: 'Old Avestan (Zoroastrian hymns); Baltic & Slavic separate', pct: 68 },
+  { year: 500,  label: 'Classical Sanskrit, Attic Greek, Classical Latin all peak', pct: 78 },
+  { year: 0,    label: 'Latin expands with Rome; Germanic tribes at height', pct: 86 },
+  { year: 500,  label: 'Proto-Germanic → Old English, Old Norse; Slavic expands east', pct: 95 },
+];
+
+const COGNATE_TABLE = [
+  { english: 'heart',  german: 'Herz',   latin: 'cor',     greek: 'καρδία', sanskrit: 'हृदय hṛdaya', farsi: 'دل del' },
+  { english: 'night',  german: 'Nacht',  latin: 'nox',     greek: 'νύξ',    sanskrit: 'नक्त nakta',   farsi: 'شب šab' },
+  { english: 'new',    german: 'neu',    latin: 'novus',   greek: 'νέος',   sanskrit: 'नव nava',      farsi: 'نو now' },
+  { english: 'nose',   german: 'Nase',   latin: 'nasus',   greek: 'ῥίς',    sanskrit: 'नास nāsa',     farsi: 'بینی bini' },
+  { english: 'three',  german: 'drei',   latin: 'tres',    greek: 'τρεῖς',  sanskrit: 'त्रि tri',     farsi: 'سه se' },
+  { english: 'fire',   german: 'Feuer',  latin: 'ignis',   greek: 'πῦρ',    sanskrit: 'अग्नि agni',   farsi: 'آتش āteš' },
+  { english: 'name',   german: 'Name',   latin: 'nomen',   greek: 'ὄνομα',  sanskrit: 'नामन् nāman', farsi: 'نام nām' },
+];
+
+// ─── AUDIO ENGINE ─────────────────────────────────────────────────────────
+
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playBranchTone(branch, duration = 0.6) {
+  try {
+    const ctx = getAudioCtx();
+    const baseFreq = BRANCHES[branch]?.note || 330;
+    const gains = [1, 0.6, 0.4, 0.25];
+    const ratios = [1, 1.5, 2, 2.5];
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.12, ctx.currentTime);
+    masterGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    masterGain.connect(ctx.destination);
+    ratios.forEach((r, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.frequency.value = baseFreq * r;
+      osc.type = 'sine';
+      g.gain.value = gains[i];
+      osc.connect(g); g.connect(masterGain);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + duration);
+    });
+  } catch(e) {}
+}
+
+function playRootChord(root) {
+  try {
+    const ctx = getAudioCtx();
+    const idx = ROOTS.findIndex(r => r.root === root.root);
+    const baseFreq = 130 + idx * 12;
+    const chordFreqs = [baseFreq, baseFreq * 1.25, baseFreq * 1.5];
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.15, ctx.currentTime);
+    masterGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+    masterGain.connect(ctx.destination);
+    chordFreqs.forEach(freq => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.frequency.value = freq;
+      osc.type = 'triangle';
+      g.gain.value = 0.5;
+      osc.connect(g); g.connect(masterGain);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 1.2);
+    });
+  } catch(e) {}
+}
+
+// ─── CANVAS BACKGROUND ────────────────────────────────────────────────────
+
+const canvas = document.getElementById('web-canvas');
+const ctx2 = canvas.getContext('2d');
+let particles = [];
+let animFrame;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initParticles() {
+  particles = [];
+  for (let i = 0; i < 80; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.5 + 0.3,
+      vx: (Math.random() - 0.5) * 0.15,
+      vy: (Math.random() - 0.5) * 0.15,
+      opacity: Math.random() * 0.6 + 0.1,
+    });
+  }
+}
+
+function animateCanvas() {
+  ctx2.clearRect(0, 0, canvas.width, canvas.height);
+  // Draw connections
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i+1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        ctx2.beginPath();
+        ctx2.strokeStyle = `rgba(180, 130, 20, ${0.08 * (1 - dist/120)})`;
+        ctx2.lineWidth = 0.5;
+        ctx2.moveTo(particles[i].x, particles[i].y);
+        ctx2.lineTo(particles[j].x, particles[j].y);
+        ctx2.stroke();
+      }
+    }
+  }
+  // Draw dots
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx2.beginPath();
+    ctx2.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx2.fillStyle = `rgba(212, 175, 55, ${p.opacity})`;
+    ctx2.fill();
+  });
+  animFrame = requestAnimationFrame(animateCanvas);
+}
+
+resizeCanvas(); initParticles(); animateCanvas();
+window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+
+// ─── ROOT GRID ─────────────────────────────────────────────────────────────
+
+let activeCategory = 'all';
+let activeRoot = null;
+
+function buildRootGrid(category) {
+  const grid = document.getElementById('root-grid');
+  grid.innerHTML = '';
+  const filtered = category === 'all' ? ROOTS : ROOTS.filter(r => r.category === category);
+  filtered.forEach(root => {
+    const div = document.createElement('div');
+    div.className = 'root-pill' + (activeRoot === root.root ? ' active' : '');
+    div.innerHTML = `
+      <div class="root-text">${root.root}</div>
+      <div style="color:rgba(245,236,215,0.55); font-size:0.72rem; margin-top:2px;">"${root.meaning}"</div>
+    `;
+    div.addEventListener('click', () => selectRoot(root));
+    grid.appendChild(div);
+  });
+}
+
+function selectRoot(root) {
+  activeRoot = root.root;
+  buildRootGrid(activeCategory);
+  playRootChord(root);
+
+  const panel = document.getElementById('desc-panel');
+  panel.classList.remove('hidden');
+
+  document.getElementById('active-root-text').textContent = root.root;
+  document.getElementById('active-meaning').textContent = '"' + root.meaning + '"';
+  document.getElementById('active-category').textContent = root.category;
+  document.getElementById('active-note').textContent = root.note;
+
+  const grid = document.getElementById('descendants-grid');
+  grid.innerHTML = '';
+  root.descendants.forEach((d, i) => {
+    const color = BRANCH_COLORS[d.branch] || '#aaa';
+    const card = document.createElement('div');
+    card.className = 'desc-card';
+    card.style.borderLeft = `3px solid ${color}`;
+    card.innerHTML = `
+      <span class="lang-badge" style="background:${color}22; color:${color}; border:1px solid ${color}44">${d.branch}</span>
+      <div class="word-native" style="color:${color}">${d.native}</div>
+      <div class="word-roman">${d.roman}</div>
+      <div style="font-size:0.7rem; opacity:0.5; margin-top:4px; font-style:italic">${d.modern}</div>
+      <div style="font-size:0.75rem; opacity:0.65; margin-top:2px; font-family:'Cinzel',serif">${d.lang}</div>
+    `;
+    card.addEventListener('mouseenter', () => playBranchTone(d.branch, 0.4));
+    setTimeout(() => card.classList.add('visible'), i * 80);
+    grid.appendChild(card);
+  });
+
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Category tabs
+document.getElementById('category-tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.cat-btn');
+  if (!btn) return;
+  activeCategory = btn.dataset.cat;
+  document.querySelectorAll('.cat-btn').forEach(b => {
+    b.classList.remove('active', 'bg-amber-500/15', 'border-amber-500/50', 'text-amber-300');
+    b.classList.add('border-amber-900/50', 'text-amber-700');
+  });
+  btn.classList.add('active', 'bg-amber-500/15', 'border-amber-500/50', 'text-amber-300');
+  btn.classList.remove('border-amber-900/50', 'text-amber-700');
+  buildRootGrid(activeCategory);
+});
+
+buildRootGrid('all');
+
+// ─── BRANCH LEGEND ─────────────────────────────────────────────────────────
+
+const legend = document.getElementById('branch-legend');
+Object.entries(BRANCH_COLORS).forEach(([branch, color]) => {
+  const span = document.createElement('span');
+  span.style.cssText = `background:${color}22; border:1px solid ${color}55; color:${color}; padding:2px 8px; border-radius:4px; font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.05em; cursor:pointer;`;
+  span.textContent = branch;
+  span.addEventListener('mouseenter', () => playBranchTone(branch, 0.3));
+  legend.appendChild(span);
+});
+
+// ─── MIGRATION TIMELINE ───────────────────────────────────────────────────
+
+const track = document.getElementById('timeline-track');
+const yearLabel = document.getElementById('timeline-year');
+const eventsDiv = document.getElementById('timeline-events');
+
+function buildTimelineEvents(pct) {
+  const visible = MIGRATION_EVENTS.filter(e => e.pct <= pct);
+  eventsDiv.innerHTML = '';
+  visible.forEach((e, i) => {
+    const div = document.createElement('div');
+    div.className = 'migration-event';
+    if (i === visible.length - 1) div.classList.add('highlighted');
+    const yrStr = e.year <= 0 ? `${Math.abs(e.year)} CE` : `${e.year} BCE`;
+    div.innerHTML = `<span style="font-family:'Cinzel',serif; color:var(--gold); font-size:0.75rem; margin-right:8px;">${yrStr}</span><span style="font-size:0.85rem; opacity:0.8;">${e.label}</span>`;
+    eventsDiv.appendChild(div);
+  });
+}
+
+function interpYear(pct) {
+  const minY = -500, maxY = 4500;
+  const y = Math.round(maxY - pct/100 * (maxY - minY));
+  return y > 0 ? `${y} BCE` : `${Math.abs(y)} CE`;
+}
+
+track.addEventListener('input', () => {
+  const pct = +track.value;
+  track.style.setProperty('--pct', pct + '%');
+  yearLabel.textContent = interpYear(pct);
+  buildTimelineEvents(pct);
+});
+
+buildTimelineEvents(0);
+track.style.setProperty('--pct', '0%');
+
+// ─── COGNATE TABLE ────────────────────────────────────────────────────────
+
+const cognateDiv = document.getElementById('cognate-table');
+let html = `<table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+  <thead>
+    <tr style="border-bottom:1px solid rgba(212,175,55,0.3);">
+      <th style="text-align:left; padding:6px 8px; color:var(--gold); font-family:'Cinzel',serif; font-size:0.7rem;">🇬🇧 English</th>
+      <th style="text-align:left; padding:6px 8px; color:#82C57A; font-family:'Cinzel',serif; font-size:0.7rem;">🇩🇪 German</th>
+      <th style="text-align:left; padding:6px 8px; color:#B07FD4; font-family:'Cinzel',serif; font-size:0.7rem;">🇮🇹 Latin</th>
+      <th style="text-align:left; padding:6px 8px; color:#7ECDE8; font-family:'Cinzel',serif; font-size:0.7rem;">🇬🇷 Greek</th>
+      <th style="text-align:left; padding:6px 8px; color:#E8A94A; font-family:'Cinzel',serif; font-size:0.7rem;">Sanskrit</th>
+      <th style="text-align:left; padding:6px 8px; color:#E8A94A; font-family:'Cinzel',serif; font-size:0.7rem;">Persian</th>
+    </tr>
+  </thead>
+  <tbody>`;
+
+COGNATE_TABLE.forEach((row, i) => {
+  const bg = i % 2 === 0 ? 'rgba(212,175,55,0.04)' : 'transparent';
+  html += `<tr style="background:${bg}; border-bottom:1px solid rgba(212,175,55,0.08);">
+    <td style="padding:7px 8px; color:var(--cream);">${row.english}</td>
+    <td style="padding:7px 8px; color:#82C57A;">${row.german}</td>
+    <td style="padding:7px 8px; color:#B07FD4;">${row.latin}</td>
+    <td style="padding:7px 8px; color:#7ECDE8;">${row.greek}</td>
+    <td style="padding:7px 8px; color:#E8A94A;">${row.sanskrit}</td>
+    <td style="padding:7px 8px; color:#E8A94A;">${row.farsi}</td>
+  </tr>`;
+});
+html += '</tbody></table>';
+cognateDiv.innerHTML = html;
+
+</script>
+</body>
+</html>
